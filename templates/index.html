@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Командный планер</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #fafafa;
+  color: #333;
+  min-height: 100vh;
+}
+
+/* --- Header --- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  font-size: 24px;
+}
+
+.header-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.header-counter {
+  font-size: 14px;
+  color: #999;
+  margin-left: 4px;
+}
+
+.btn-new-task {
+  background: #e8622c;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s;
+}
+
+.btn-new-task:hover {
+  background: #d4551f;
+}
+
+/* --- Main content --- */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px;
+}
+
+/* --- Stats --- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #999;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+/* --- Members --- */
+.members-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.member-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 2px solid;
+  border-radius: 24px;
+  font-size: 14px;
+  cursor: default;
+  background: #fff;
+  transition: opacity 0.2s;
+}
+
+.member-chip.active {
+  opacity: 1;
+}
+
+.member-chip.dimmed {
+  opacity: 0.4;
+}
+
+.member-chip:hover {
+  opacity: 1;
+}
+
+.member-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.member-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.member-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.member-role {
+  font-size: 12px;
+  color: #888;
+}
+
+.member-remove {
+  background: none;
+  border: none;
+  color: #bbb;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.member-remove:hover {
+  color: #e74c3c;
+}
+
+.btn-add-member {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border: 2px dashed #ccc;
+  border-radius: 24px;
+  background: #fff;
+  color: #888;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-add-member:hover {
+  border-color: #e8622c;
+  color: #e8622c;
+}
+
+/* --- Toolbar --- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-box input:focus {
+  border-color: #e8622c;
+}
+
+.search-box::before {
+  content: '🔍';
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.filter-select {
+  padding: 10px 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  cursor: pointer;
+  outline: none;
+  color: #555;
+}
+
+.filter-select:focus {
+  border-color: #e8622c;
+}
+
+.view-toggle {
+  display: flex;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.view-btn {
+  padding: 10px 16px;
+  border: none;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  color: #888;
+  transition: background 0.2s, color 0.2s;
+}
+
+.view-btn.active {
+  background: #f5f5f5;
+  color: #333;
+  font-weight: 600;
+}
+
+.view-btn:hover {
+  background: #f0f0f0;
+}
+
+/* --- Task List --- */
+.task-table {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.task-table-header {
+  display: grid;
+  grid-template-columns: 44px 1fr 160px 120px 120px 60px;
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #999;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #eee;
+  background: #fafafa;
+}
+
+.task-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 160px 120px 120px 60px;
+  padding: 14px 16px;
+  align-items: center;
+  border-bottom: 1px solid #f5f5f5;
+  transition: background 0.15s;
+}
+
+.task-row:last-child {
+  border-bottom: none;
+}
+
+.task-row:hover {
+  background: #fafafa;
+}
+
+.task-row.done .task-title-text {
+  text-decoration: line-through;
+  color: #bbb;
+}
+
+.task-checkbox {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ddd;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: #fff;
+}
+
+.task-checkbox:hover {
+  border-color: #e8622c;
+}
+
+.task-checkbox.checked {
+  background: #27ae60;
+  border-color: #27ae60;
+  color: #fff;
+  font-size: 12px;
+}
+
+.task-title-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-title-text {
+  font-size: 14px;
+  color: #333;
+}
+
+.priority-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.priority-dot.high { background: #e74c3c; }
+.priority-dot.medium { background: #f5a623; }
+.priority-dot.low { background: #27ae60; }
+
+.task-assignee {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #555;
+}
+
+.task-assignee .member-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.status-badge.todo {
+  background: #f0f0f0;
+  color: #888;
+}
+
+.status-badge.in_progress {
+  background: #fff3e6;
+  color: #e8622c;
+}
+
+.status-badge.done {
+  background: #e8f5e9;
+  color: #27ae60;
+}
+
+.task-deadline {
+  font-size: 14px;
+  color: #888;
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.task-action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 16px;
+  color: #ccc;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+.task-action-btn:hover {
+  color: #888;
+}
+
+.task-action-btn.delete:hover {
+  color: #e74c3c;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #bbb;
+  font-size: 16px;
+}
+
+/* --- Board View --- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  display: none;
+}
+
+.board.active {
+  display: grid;
+}
+
+.board-column {
+  background: #f5f5f5;
+  border-radius: 12px;
+  padding: 16px;
+  min-height: 200px;
+}
+
+.board-column-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.board-column-count {
+  background: #ddd;
+  color: #666;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.board-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 8px;
+  cursor: grab;
+  transition: box-shadow 0.2s;
+}
+
+.board-card:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.board-card.dragging {
+  opacity: 0.5;
+}
+
+.board-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.board-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #888;
+}
+
+.board-card-assignee {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.board-card-assignee .member-avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+
+.board-column.drag-over {
+  background: #eef6ff;
+  border: 2px dashed #4a90d9;
+}
+
+/* --- Modal --- */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px;
+  width: 480px;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #1a1a1a;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-input:focus, .form-select:focus {
+  border-color: #e8622c;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.btn-cancel {
+  padding: 10px 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  color: #666;
+}
+
+.btn-cancel:hover {
+  background: #f5f5f5;
+}
+
+.btn-save {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background: #e8622c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-save:hover {
+  background: #d4551f;
+}
+
+/* --- Color picker --- */
+.color-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-option {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.color-option:hover {
+  transform: scale(1.1);
+}
+
+.color-option.selected {
+  border-color: #333;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .header { padding: 12px 16px; }
+  .main { padding: 16px; }
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat-card { padding: 14px 16px; }
+  .stat-value { font-size: 28px; }
+  .task-table-header, .task-row {
+    grid-template-columns: 44px 1fr 100px 80px;
+  }
+  .task-deadline, .task-actions { display: none; }
+  .board { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <span class="header-icon">📋</span>
+    <span class="header-title">Team Planner</span>
+    <span class="header-counter" id="headerCounter">0/0 готово</span>
+  </div>
+  <button class="btn-new-task" onclick="openTaskModal()">+ Новая задача</button>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">ВСЕГО ЗАДАЧ</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">В РАБОТЕ</div>
+      <div class="stat-value" id="statInProgress">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ГОТОВО</div>
+      <div class="stat-value" id="statDone">0</div>
+    </div>
+  </div>
+
+  <!-- Members -->
+  <div class="members-section" id="membersSection"></div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск задач..." oninput="onFilterChange()">
+    </div>
+    <select class="filter-select" id="statusFilter" onchange="onFilterChange()">
+      <option value="">Все статусы</option>
+      <option value="todo">К выполнению</option>
+      <option value="in_progress">В работе</option>
+      <option value="done">Готово</option>
+    </select>
+    <select class="filter-select" id="priorityFilter" onchange="onFilterChange()">
+      <option value="">Все приоритеты</option>
+      <option value="high">Высокий</option>
+      <option value="medium">Средний</option>
+      <option value="low">Низкий</option>
+    </select>
+    <div class="view-toggle">
+      <button class="view-btn active" onclick="setView('list')" id="viewList">☰ Список</button>
+      <button class="view-btn" onclick="setView('board')" id="viewBoard">▦ Доска</button>
+    </div>
+  </div>
+
+  <!-- Task List View -->
+  <div class="task-table" id="taskListView">
+    <div class="task-table-header">
+      <div></div>
+      <div>ЗАДАЧА</div>
+      <div>ИСПОЛНИТЕЛЬ</div>
+      <div>СТАТУС</div>
+      <div>ДЕДЛАЙН</div>
+      <div></div>
+    </div>
+    <div id="taskListBody"></div>
+  </div>
+
+  <!-- Board View -->
+  <div class="board" id="boardView">
+    <div class="board-column" data-status="todo"
+         ondragover="boardDragOver(event)" ondragleave="boardDragLeave(event)" ondrop="boardDrop(event, 'todo')">
+      <div class="board-column-title">К выполнению <span class="board-column-count" id="boardCountTodo">0</span></div>
+      <div id="boardTodo"></div>
+    </div>
+    <div class="board-column" data-status="in_progress"
+         ondragover="boardDragOver(event)" ondragleave="boardDragLeave(event)" ondrop="boardDrop(event, 'in_progress')">
+      <div class="board-column-title">В работе <span class="board-column-count" id="boardCountInProgress">0</span></div>
+      <div id="boardInProgress"></div>
+    </div>
+    <div class="board-column" data-status="done"
+         ondragover="boardDragOver(event)" ondragleave="boardDragLeave(event)" ondrop="boardDrop(event, 'done')">
+      <div class="board-column-title">Готово <span class="board-column-count" id="boardCountDone">0</span></div>
+      <div id="boardDone"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-title" id="taskModalTitle">Новая задача</div>
+    <input type="hidden" id="taskEditId">
+    <div class="form-group">
+      <label class="form-label">Название задачи</label>
+      <input class="form-input" id="taskTitleInput" placeholder="Что нужно сделать?">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Исполнитель</label>
+        <select class="form-select" id="taskAssigneeInput">
+          <option value="">Не назначен</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Приоритет</label>
+        <select class="form-select" id="taskPriorityInput">
+          <option value="low">Низкий</option>
+          <option value="medium" selected>Средний</option>
+          <option value="high">Высокий</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Статус</label>
+        <select class="form-select" id="taskStatusInput">
+          <option value="todo">К выполнению</option>
+          <option value="in_progress">В работе</option>
+          <option value="done">Готово</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Дедлайн</label>
+        <input class="form-input" type="date" id="taskDeadlineInput">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeTaskModal()">Отмена</button>
+      <button class="btn-save" onclick="saveTask()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Member Modal -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <div class="modal-title">Добавить участника</div>
+    <div class="form-group">
+      <label class="form-label">Имя</label>
+      <input class="form-input" id="memberNameInput" placeholder="Имя">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Роль</label>
+      <input class="form-input" id="memberRoleInput" placeholder="Роль (необязательно)">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Цвет</label>
+      <div class="color-options" id="colorOptions"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeMemberModal()">Отмена</button>
+      <button class="btn-save" onclick="saveMember()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  '#4A7C59', '#8B4513', '#4A90D9', '#9B59B6',
+  '#E67E22', '#1ABC9C', '#E74C3C', '#34495E',
+  '#F39C12', '#2ECC71', '#3498DB', '#E91E63'
+];
+
+const STATUS_LABELS = {
+  todo: 'К выполнению',
+  in_progress: 'В работе',
+  done: 'Готово'
+};
+
+const MONTHS = ['января','февраля','марта','апреля','мая','июня',
+                'июля','августа','сентября','октября','ноября','декабря'];
+
+let tasks = [];
+let members = [];
+let currentView = 'list';
+let selectedMemberId = null;
+let selectedColor = COLORS[0];
+
+function getInitials(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return name[0].toUpperCase();
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+// --- API ---
+
+async function api(url, opts = {}) {
+  if (opts.body && typeof opts.body === 'object') {
+    opts.body = JSON.stringify(opts.body);
+    opts.headers = { 'Content-Type': 'application/json', ...opts.headers };
+  }
+  const res = await fetch(url, opts);
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+async function loadAll() {
+  [members, tasks] = await Promise.all([
+    api('/api/members'),
+    api('/api/tasks' + buildQuery())
+  ]);
+  const stats = await api('/api/stats');
+  renderStats(stats);
+  renderMembers();
+  renderTasks();
+}
+
+function buildQuery() {
+  const params = new URLSearchParams();
+  const search = document.getElementById('searchInput').value.trim();
+  const status = document.getElementById('statusFilter').value;
+  const priority = document.getElementById('priorityFilter').value;
+  if (search) params.set('search', search);
+  if (status) params.set('status', status);
+  if (priority) params.set('priority', priority);
+  if (selectedMemberId) params.set('assignee_id', selectedMemberId);
+  const q = params.toString();
+  return q ? '?' + q : '';
+}
+
+// --- Render ---
+
+function renderStats(stats) {
+  document.getElementById('statTotal').textContent = stats.total;
+  document.getElementById('statInProgress').textContent = stats.in_progress;
+  document.getElementById('statDone').textContent = stats.done;
+  document.getElementById('headerCounter').textContent = `${stats.done}/${stats.total} готово`;
+}
+
+function renderMembers() {
+  const container = document.getElementById('membersSection');
+  let html = '';
+  for (const m of members) {
+    const isActive = !selectedMemberId || selectedMemberId == m.id;
+    const cls = selectedMemberId ? (selectedMemberId == m.id ? 'active' : 'dimmed') : 'active';
+    html += `
+      <div class="member-chip ${cls}" style="border-color: ${m.color}" onclick="toggleMemberFilter(${m.id})">
+        <div class="member-avatar" style="background: ${m.color}">${m.initials}</div>
+        <div class="member-info">
+          <span class="member-name">${esc(m.name)}</span>
+          ${m.role ? `<span class="member-role">${esc(m.role)}</span>` : ''}
+        </div>
+        <button class="member-remove" onclick="event.stopPropagation(); deleteMember(${m.id})" title="Удалить">&times;</button>
+      </div>`;
+  }
+  html += `<button class="btn-add-member" onclick="openMemberModal()">+ Добавить</button>`;
+  container.innerHTML = html;
+
+  // Update assignee select in task modal
+  const sel = document.getElementById('taskAssigneeInput');
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">Не назначен</option>';
+  for (const m of members) {
+    sel.innerHTML += `<option value="${m.id}">${esc(m.name)}</option>`;
+  }
+  sel.value = currentVal;
+}
+
+function renderTasks() {
+  renderTaskList();
+  renderBoard();
+}
+
+function renderTaskList() {
+  const body = document.getElementById('taskListBody');
+  if (tasks.length === 0) {
+    body.innerHTML = '<div class="empty-state">Нет задач</div>';
+    return;
+  }
+  let html = '';
+  for (const t of tasks) {
+    const isDone = t.status === 'done';
+    const member = members.find(m => m.id === t.assignee_id);
+    html += `
+      <div class="task-row ${isDone ? 'done' : ''}">
+        <div class="task-checkbox ${isDone ? 'checked' : ''}"
+             onclick="toggleDone(${t.id}, '${t.status}')">${isDone ? '✓' : ''}</div>
+        <div class="task-title-cell">
+          <span class="task-title-text">${esc(t.title)}</span>
+          <span class="priority-dot ${t.priority}"></span>
+        </div>
+        <div class="task-assignee">
+          ${member ? `<div class="member-avatar" style="background:${member.color}">${member.initials}</div>
+                      <span>${esc(member.name)}</span>` : '<span style="color:#ccc">—</span>'}
+        </div>
+        <div><span class="status-badge ${t.status}">${STATUS_LABELS[t.status]}</span></div>
+        <div class="task-deadline">${formatDate(t.deadline)}</div>
+        <div class="task-actions">
+          <button class="task-action-btn" onclick="openTaskModal(${t.id})" title="Редактировать">✏️</button>
+          <button class="task-action-btn delete" onclick="deleteTask(${t.id})" title="Удалить">&times;</button>
+        </div>
+      </div>`;
+  }
+  body.innerHTML = html;
+}
+
+function renderBoard() {
+  const groups = { todo: [], in_progress: [], done: [] };
+  for (const t of tasks) groups[t.status].push(t);
+
+  for (const [status, list] of Object.entries(groups)) {
+    const containerId = status === 'todo' ? 'boardTodo' :
+                        status === 'in_progress' ? 'boardInProgress' : 'boardDone';
+    const countId = status === 'todo' ? 'boardCountTodo' :
+                    status === 'in_progress' ? 'boardCountInProgress' : 'boardCountDone';
+    document.getElementById(countId).textContent = list.length;
+
+    let html = '';
+    for (const t of list) {
+      const member = members.find(m => m.id === t.assignee_id);
+      html += `
+        <div class="board-card" draggable="true"
+             ondragstart="boardDragStart(event, ${t.id})"
+             ondragend="boardDragEnd(event)">
+          <div class="board-card-title">
+            <span class="priority-dot ${t.priority}"></span>
+            ${esc(t.title)}
+          </div>
+          <div class="board-card-meta">
+            <div class="board-card-assignee">
+              ${member ? `<div class="member-avatar" style="background:${member.color}">${member.initials}</div>
+                          <span>${esc(member.name)}</span>` : ''}
+            </div>
+            <span>${formatDate(t.deadline)}</span>
+          </div>
+        </div>`;
+    }
+    document.getElementById(containerId).innerHTML = html || '<div style="text-align:center;color:#bbb;padding:20px;font-size:13px">Пусто</div>';
+  }
+}
+
+// --- Actions ---
+
+async function toggleDone(id, currentStatus) {
+  const newStatus = currentStatus === 'done' ? 'in_progress' : 'done';
+  await api(`/api/tasks/${id}`, { method: 'PUT', body: { status: newStatus } });
+  loadAll();
+}
+
+async function deleteTask(id) {
+  if (!confirm('Удалить задачу?')) return;
+  await api(`/api/tasks/${id}`, { method: 'DELETE' });
+  loadAll();
+}
+
+async function deleteMember(id) {
+  if (!confirm('Удалить участника?')) return;
+  await api(`/api/members/${id}`, { method: 'DELETE' });
+  if (selectedMemberId == id) selectedMemberId = null;
+  loadAll();
+}
+
+function toggleMemberFilter(id) {
+  selectedMemberId = selectedMemberId == id ? null : id;
+  loadAll();
+}
+
+// --- Task Modal ---
+
+function openTaskModal(taskId = null) {
+  const modal = document.getElementById('taskModal');
+  const title = document.getElementById('taskModalTitle');
+  document.getElementById('taskEditId').value = taskId || '';
+
+  if (taskId) {
+    title.textContent = 'Редактировать задачу';
+    const t = tasks.find(t => t.id === taskId);
+    if (!t) return;
+    document.getElementById('taskTitleInput').value = t.title;
+    document.getElementById('taskAssigneeInput').value = t.assignee_id || '';
+    document.getElementById('taskPriorityInput').value = t.priority;
+    document.getElementById('taskStatusInput').value = t.status;
+    document.getElementById('taskDeadlineInput').value = t.deadline || '';
+  } else {
+    title.textContent = 'Новая задача';
+    document.getElementById('taskTitleInput').value = '';
+    document.getElementById('taskAssigneeInput').value = '';
+    document.getElementById('taskPriorityInput').value = 'medium';
+    document.getElementById('taskStatusInput').value = 'todo';
+    document.getElementById('taskDeadlineInput').value = '';
+  }
+  modal.classList.add('active');
+  document.getElementById('taskTitleInput').focus();
+}
+
+function closeTaskModal() {
+  document.getElementById('taskModal').classList.remove('active');
+}
+
+async function saveTask() {
+  const titleVal = document.getElementById('taskTitleInput').value.trim();
+  if (!titleVal) { alert('Введите название задачи'); return; }
+  const editId = document.getElementById('taskEditId').value;
+  const data = {
+    title: titleVal,
+    assignee_id: document.getElementById('taskAssigneeInput').value || null,
+    priority: document.getElementById('taskPriorityInput').value,
+    status: document.getElementById('taskStatusInput').value,
+    deadline: document.getElementById('taskDeadlineInput').value || null,
+  };
+  if (editId) {
+    await api(`/api/tasks/${editId}`, { method: 'PUT', body: data });
+  } else {
+    await api('/api/tasks', { method: 'POST', body: data });
+  }
+  closeTaskModal();
+  loadAll();
+}
+
+// --- Member Modal ---
+
+function openMemberModal() {
+  document.getElementById('memberModal').classList.add('active');
+  document.getElementById('memberNameInput').value = '';
+  document.getElementById('memberRoleInput').value = '';
+  selectedColor = COLORS[0];
+  renderColorPicker();
+  document.getElementById('memberNameInput').focus();
+}
+
+function closeMemberModal() {
+  document.getElementById('memberModal').classList.remove('active');
+}
+
+function renderColorPicker() {
+  const container = document.getElementById('colorOptions');
+  container.innerHTML = COLORS.map(c =>
+    `<div class="color-option ${c === selectedColor ? 'selected' : ''}"
+          style="background:${c}" onclick="pickColor('${c}')"></div>`
+  ).join('');
+}
+
+function pickColor(c) {
+  selectedColor = c;
+  renderColorPicker();
+}
+
+async function saveMember() {
+  const name = document.getElementById('memberNameInput').value.trim();
+  if (!name) { alert('Введите имя'); return; }
+  await api('/api/members', {
+    method: 'POST',
+    body: { name, role: document.getElementById('memberRoleInput').value.trim(), color: selectedColor }
+  });
+  closeMemberModal();
+  loadAll();
+}
+
+// --- View Toggle ---
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('viewList').classList.toggle('active', view === 'list');
+  document.getElementById('viewBoard').classList.toggle('active', view === 'board');
+  document.getElementById('taskListView').style.display = view === 'list' ? 'block' : 'none';
+  document.getElementById('boardView').classList.toggle('active', view === 'board');
+}
+
+// --- Filter ---
+
+let filterTimeout;
+function onFilterChange() {
+  clearTimeout(filterTimeout);
+  filterTimeout = setTimeout(() => loadAll(), 200);
+}
+
+// --- Drag & Drop (Board) ---
+
+let dragTaskId = null;
+
+function boardDragStart(e, id) {
+  dragTaskId = id;
+  e.target.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function boardDragEnd(e) {
+  e.target.classList.remove('dragging');
+}
+
+function boardDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function boardDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+async function boardDrop(e, newStatus) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragTaskId == null) return;
+  await api(`/api/tasks/${dragTaskId}`, { method: 'PUT', body: { status: newStatus } });
+  dragTaskId = null;
+  loadAll();
+}
+
+// --- Helpers ---
+
+function esc(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// --- Keyboard ---
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeTaskModal();
+    closeMemberModal();
+  }
+});
+
+document.getElementById('taskModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeTaskModal();
+});
+
+document.getElementById('memberModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeMemberModal();
+});
+
+// --- Init ---
+loadAll();
+</script>
+
+</body>
+</html>
