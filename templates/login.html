@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вход — Team Planner</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #fafafa;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 16px;
+  padding: 40px;
+  width: 360px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+}
+.login-icon { font-size: 36px; margin-bottom: 12px; }
+.login-title { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+.login-sub { font-size: 14px; color: #999; margin-bottom: 28px; }
+label { display: block; font-size: 13px; font-weight: 600; color: #666; margin-bottom: 6px; }
+input[type=password] {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 16px;
+}
+input[type=password]:focus { border-color: #e8622c; }
+.error {
+  background: #fff3f0;
+  border: 1px solid #fcc;
+  color: #c0392b;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  background: #e8622c;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+button:hover { background: #d4551f; }
+</style>
+</head>
+<body>
+<div class="login-card">
+  <div class="login-icon">📋</div>
+  <div class="login-title">Team Planner</div>
+  <div class="login-sub">Введите пароль для входа</div>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="POST">
+    <label>Пароль</label>
+    <input type="password" name="password" autofocus placeholder="••••••••">
+    <button type="submit">Войти</button>
+  </form>
+</div>
+</body>
+</html>
